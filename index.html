@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caso Clínico Interativo - Acidente Botrópico</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #quiz-container {
+            border: 1px solid #e0e6ed;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        #question-number {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        #question {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+
+        .answer-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .answer-btn:hover {
+            background-color: #dce1e3;
+        }
+
+        .answer-btn:active {
+            transform: scale(0.98);
+        }
+
+        .answer-btn.correct {
+            background-color: #e8f8f5;
+            border-color: #2ecc71;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .answer-btn.incorrect {
+            background-color: #fcebeb;
+            border-color: #e74c3c;
+            color: #c0392b;
+            font-weight: bold;
+        }
+        
+        #feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: none;
+            transition: all 0.5s ease-in-out;
+            transform: translateY(10px);
+            opacity: 0;
+        }
+
+        #feedback.show {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        #feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        #next-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: none;
+        }
+
+        #next-btn:hover {
+            background-color: #2980b9;
+        }
+
+        #score-container {
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Caso Clínico Interativo: Acidente Botrópico</h1>
+        <div id="quiz-container">
+            <p id="question-number"></p>
+            <h2 id="question"></h2>
+            <div id="answer-buttons"></div>
+            <div id="feedback"></div>
+            <div class="button-container">
+                <button id="next-btn">Próxima Pergunta</button>
+            </div>
+        </div>
+        <div id="score-container"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                questionNumber: 1,
+                question: "Um paciente de 35 anos, agricultor, é picado na mão direita por uma cobra marrom. Ao chegar à emergência, ele relata dor intensa no local. No exame físico, você observa um inchaço progressivo e sangramento na ferida. Qual é a sua primeira hipótese diagnóstica, considerando a alta prevalência de acidentes no Brasil?",
+                answerOptions: [
+                    { text: "Acidente Crotálico", rationale: "Embora o acidente crotálico seja grave, ele é caracterizado por sintomas neurotóxicos (paresia de pálpebra, visão turva) e não por manifestações locais acentuadas como dor e edema.", isCorrect: false },
+                    { text: "Acidente Botrópico", rationale: "O quadro de dor intensa, edema e sangramento no local da picada é clássico do envenenamento pelo veneno do gênero *Bothrops*, que tem ação proteolítica e coagulante.", isCorrect: true },
+                    { text: "Acidente Elapídico", rationale: "O veneno elapídico tem ação neurotóxica, resultando em paralisia e insuficiência respiratória, mas não costuma causar alterações locais graves.", isCorrect: false },
+                    { text: "Acidente Laquético", rationale: "Embora o acidente laquético cause sangramento e edema, é menos comum no Brasil e o quadro clínico inicial se assemelha mais ao botrópico, mas com manifestações vagais proeminentes.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 2,
+                question: "O paciente do caso anterior tem seu tempo de coagulação (TC) avaliado, e o resultado é de 25 minutos (normal é até 10 minutos). Esse resultado indica que:",
+                answerOptions: [
+                    { text: "O paciente não foi envenenado.", rationale: "Um tempo de coagulação prolongado é um sinal inequívoco de envenenamento por serpentes com ação coagulante, como a jararaca.", isCorrect: false },
+                    { text: "O veneno tem ação neurotóxica.", rationale: "Ação neurotóxica não afeta a coagulação. A alteração no TC é um sinal da ação coagulante do veneno botrópico.", isCorrect: false },
+                    { text: "Há um consumo de fatores de coagulação.", rationale: "A prolongação do TC indica que os fatores de coagulação foram consumidos pelo veneno, resultando em um estado de incoagulabilidade sanguínea.", isCorrect: true },
+                    { text: "O paciente não tem hemorragia ativa.", rationale: "O tempo de coagulação prolongado é um forte indicativo de que o paciente pode ter ou desenvolver sangramentos em outras partes do corpo.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 3,
+                question: "Com base no quadro clínico de dor, edema, sangramento e tempo de coagulação alterado, qual é a classificação de gravidade mais adequada para o caso deste paciente?",
+                answerOptions: [
+                    { text: "Leve", rationale: "A classificação leve não inclui alterações sistêmicas como a coagulopatia. Neste caso, o TC prolongado exclui essa possibilidade.", isCorrect: false },
+                    { text: "Moderado", rationale: "O quadro clínico com manifestações locais evidentes e, principalmente, a presença de coagulopatia (TC prolongado), mas sem sangramentos sistêmicos graves, classifica o caso como moderado.", isCorrect: true },
+                    { text: "Grave", rationale: "A classificação grave é reservada para casos com manifestações sistêmicas mais acentuadas, como hemorragias importantes, choque ou insuficiência renal aguda.", isCorrect: false },
+                    { text: "Não classificado, pois precisa de mais exames.", rationale: "O diagnóstico e a classificação podem ser feitos com base no quadro clínico e no TC, que já são suficientes para iniciar o tratamento.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 4,
+                question: "A principal medida terapêutica para o acidente botrópico é a soroterapia. Qual é o tipo de soro indicado e a dose inicial para este caso?",
+                answerOptions: [
+                    { text: "Soro Anticrotálico, 5 ampolas", rationale: "O Soro Anticrotálico é específico para o veneno do gênero *Crotalus* e não seria eficaz neste caso. Além disso, a dose está incorreta para um caso moderado.", isCorrect: false },
+                    { text: "Soro Antibotrópico (SAB), 4 a 8 ampolas", rationale: "O Soro Antibotrópico é o tratamento de escolha para o acidente botrópico. A dose de 4 a 8 ampolas está correta para um caso moderado.", isCorrect: true },
+                    { text: "Soro Antielapídico, 10 ampolas", rationale: "O Soro Antielapídico é utilizado no tratamento de acidentes por corais e não é indicado para este caso.", isCorrect: false },
+                    { text: "Soro Antiaracnídico, 2 ampolas", rationale: "O Soro Antiaracnídico é utilizado para envenenamento por aranhas, e a dose e o tipo estão incorretos para o quadro do paciente.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 5,
+                question: "A família do paciente pergunta por que ele não pode simplesmente receber um analgésico e ir para casa. Como você explicaria a necessidade da internação e monitorização?",
+                answerOptions: [
+                    { text: "O paciente precisa ficar em observação para não se sentir sozinho.", rationale: "A internação é uma medida médica necessária para monitorar o quadro clínico e prevenir complicações, não tem relação com o bem-estar psicológico do paciente.", isCorrect: false },
+                    { text: "As complicações sistêmicas do veneno podem surgir tardiamente e são graves, como a lesão renal aguda e novos sangramentos.", rationale: "Esta é a principal razão para a internação. O veneno pode continuar agindo no corpo, causando complicações sérias que exigem intervenção rápida.", isCorrect: true },
+                    { text: "Para evitar que ele faça atividades físicas que possam aumentar a circulação do veneno.", rationale: "Embora a imobilização do membro seja recomendada, o risco principal está nas complicações sistêmicas, que são o motivo principal para a internação.", isCorrect: false },
+                    { text: "Ele precisa de um tratamento com antibióticos profiláticos.", rationale: "O tratamento com antibióticos não é de rotina e só é indicado se houver sinais de infecção, que não é o caso inicialmente.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 6,
+                question: "Um paciente picado por uma jararaca apresenta sangramento nas gengivas e na urina (hematúria). Essa manifestação clínica é um sinal de:",
+                answerOptions: [
+                    { text: "Ação citotóxica do veneno.", rationale: "A ação citotóxica leva a danos celulares, mas não explica diretamente os sangramentos à distância.", isCorrect: false },
+                    { text: "Ação hemolítica do veneno.", rationale: "A hemólise se refere à destruição de glóbulos vermelhos, que pode ocorrer, mas o sangramento é resultado de uma coagulopatia e não da hemólise em si.", isCorrect: false },
+                    { text: "Ação proteolítica do veneno.", rationale: "A ação proteolítica está mais relacionada aos danos locais, como a necrose e o edema, embora também contribua para a ativação da coagulação.", isCorrect: false },
+                    { text: "Ação coagulante do veneno.", rationale: "Os sangramentos sistêmicos (gengivorragia, hematúria) são a principal manifestação da coagulopatia causada pelo veneno botrópico, que consome os fatores de coagulação.", isCorrect: true }
+                ]
+            },
+            {
+                questionNumber: 7,
+                question: "Qual das seguintes toxinas presentes no veneno botrópico é a principal responsável pela necrose muscular e o edema local?",
+                answerOptions: [
+                    { text: "Serino-proteinases", rationale: "As serino-proteinases são as principais responsáveis pela ativação da cascata de coagulação, que leva à coagulopatia.", isCorrect: false },
+                    { text: "Fosfolipases A2", rationale: "As fosfolipases A2 são as toxinas que causam a necrose do tecido muscular (rabdomiólise) e a inflamação local que resulta em edema.", isCorrect: true },
+                    { text: "Neurotoxinas", rationale: "As neurotoxinas são características do veneno crotálico e causam paralisia neuromuscular, não tendo relação com os efeitos locais do veneno botrópico.", isCorrect: false },
+                    { text: "Metaloproteinases", rationale: "As metaloproteinases são responsáveis pelo dano endotelial e hemorragia, contribuindo para o edema, mas as fosfolipases A2 são as principais causadoras da necrose muscular.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 8,
+                question: "Um paciente chega à emergência com um tempo de coagulação de 15 minutos. Ele foi picado por uma jararaca. Qual a dose inicial de soro antibotrópico (SAB) recomendada?",
+                answerOptions: [
+                    { text: "2 a 4 ampolas", rationale: "A dose de 2 a 4 ampolas de SAB é utilizada para casos leves, onde não há alteração da coagulação ou é muito discreta.", isCorrect: false },
+                    { text: "4 a 8 ampolas", rationale: "A dose de 4 a 8 ampolas é indicada para o caso moderado, que inclui pacientes com coagulopatia e sinais locais acentuados.", isCorrect: false },
+                    { text: "12 ampolas", rationale: "A dose de 12 ampolas é reservada para casos graves, com manifestações sistêmicas como choque ou insuficiência renal aguda.", isCorrect: false },
+                    { text: "A dose não pode ser definida, pois o tempo de coagulação está prolongado.", rationale: "A dose do soro é definida justamente com base na gravidade, que inclui o tempo de coagulação como critério diagnóstico.", isCorrect: true }
+                ]
+            },
+            {
+                questionNumber: 9,
+                question: "Qual é a principal complicação renal do envenenamento botrópico, que pode levar à necessidade de diálise?",
+                answerOptions: [
+                    { text: "Pielonefrite", rationale: "A pielonefrite é uma infecção bacteriana do rim, não uma complicação direta do envenenamento.", isCorrect: false },
+                    { text: "Glomerulonefrite", rationale: "Embora o veneno possa causar dano glomerular, a principal complicação é a necrose tubular aguda.", isCorrect: false },
+                    { text: "Insuficiência renal aguda (IRA)", rationale: "A Insuficiência Renal Aguda (IRA) é uma complicação grave e comum do envenenamento botrópico, resultado da rabdomiólise e nefrotoxicidade direta das toxinas.", isCorrect: true },
+                    { text: "Cálculos renais", rationale: "Os cálculos renais não têm relação com o envenenamento por serpentes.", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 10,
+                question: "O paciente do caso clínico inicial recebeu 8 ampolas de SAB. Após 24 horas de monitorização, seu tempo de coagulação normalizou e os sintomas locais melhoraram. O que essa resposta sugere sobre o tratamento?",
+                answerOptions: [
+                    { text: "O tratamento foi insuficiente, pois o paciente ainda precisa de mais soro.", rationale: "A normalização do TC é o principal sinal de que o tratamento foi eficaz e que a ação sistêmica do veneno foi neutralizada.", isCorrect: false },
+                    { text: "O paciente não foi envenenado, pois o quadro clínico resolveu rápido.", rationale: "A melhora clínica e laboratorial após a soroterapia confirma o diagnóstico de envenenamento e a eficácia do tratamento.", isCorrect: false },
+                    { text: "A dose inicial de soro foi adequada para neutralizar o veneno.", rationale: "A normalização do TC e a melhora clínica indicam que a dose administrada foi suficiente para neutralizar a quantidade de veneno inoculada.", isCorrect: true },
+                    { text: "O paciente não precisava de soro, e a melhora foi espontânea.", rationale: "É improvável que um quadro com coagulopatia resolva espontaneamente. A melhora é uma resposta à neutralização do veneno pelo soro.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionEl = document.getElementById('question');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreContainer = document.getElementById('score-container');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            nextBtn.style.display = 'none';
+            scoreContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberEl.innerText = `Pergunta ${currentQuestion.questionNumber} de ${questions.length}`;
+            questionEl.innerHTML = currentQuestion.question;
+
+            currentQuestion.answerOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option.text;
+                button.classList.add('answer-btn');
+                button.dataset.isCorrect = option.isCorrect;
+                button.dataset.rationale = option.rationale;
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+            feedbackEl.style.display = 'none';
+            feedbackEl.classList.remove('correct', 'incorrect', 'show');
+            nextBtn.style.display = 'none';
+        }
+
+        answerButtons.addEventListener('click', (e) => {
+            const selectedBtn = e.target;
+            if (selectedBtn.classList.contains('answer-btn')) {
+                const isCorrect = selectedBtn.dataset.isCorrect === 'true';
+                const rationale = selectedBtn.dataset.rationale;
+                
+                // Aplica a classe para feedback visual
+                selectedBtn.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+                // Atualiza o score
+                if (isCorrect) {
+                    score++;
+                }
+
+                // Exibe o feedback
+                feedbackEl.innerText = rationale;
+                feedbackEl.classList.add(isCorrect ? 'correct' : 'incorrect');
+                feedbackEl.classList.add('show');
+                
+                // Desabilita os botões para evitar mais cliques
+                Array.from(answerButtons.children).forEach(button => {
+                    button.disabled = true;
+                    if (button.dataset.isCorrect === 'true') {
+                        button.classList.add('correct');
+                    }
+                });
+
+                // Mostra o botão de próxima pergunta
+                nextBtn.style.display = 'block';
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showScore();
+            }
+        });
+
+        function showScore() {
+            resetState();
+            quizContainer.style.display = 'none';
+            scoreContainer.style.display = 'block';
+            scoreContainer.innerHTML = `Quiz Concluído!<br><br>Sua pontuação foi de ${score} de ${questions.length} questões.`;
+        }
+        
+        // Inicia o quiz ao carregar a página
+        startQuiz();
+    </script>
+</body>
+</html>
